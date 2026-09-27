@@ -1,0 +1,21 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-mm-teal: #3fc1b0;
+  --color-mm-teal-soft: #a9e5dc;
+  --color-mm-red: #e0312b;
+  --color-mm-yellow: #fbc02d;
+  --color-mm-orange: #f58a3c;
+  --color-mm-ink: #141414;
+  --color-mm-paper: #ffffff;
+  --color-mm-muted: #6b6b6b;
+
+  --radius-cell: 0.5rem;
+  --spacing-cell: 2.75rem;
+}
+
+body {
+  margin: 0;
+  background: var(--color-mm-paper);
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+}
