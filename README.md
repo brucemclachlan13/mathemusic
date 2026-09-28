@@ -21,6 +21,7 @@ Open **http://localhost:5173** in your browser. The page reloads automatically a
 - **Play / Stop / Clear** — Play starts the pattern looping at the current tempo, with the active beat highlighted as it plays; Stop halts it and resets the playhead; Clear turns off every beat without changing the grid size or instrument.
 - **Tempo slider** — 40 to 200 BPM, defaults to 90.
 - **My Patterns and Share** — Save the current pattern under a name (saving over an existing name asks you to confirm before replacing it), then browse, Load, Rename, or Delete saved patterns from the "My Patterns" list. Share generates a link that encodes the whole pattern (bars, beats, steps, instrument, tempo) so opening it on another device or browser reproduces it exactly, with no server involved. Opening a shared link shows a banner offering to save it into My Patterns.
+- **Footer / About / Resources** — a footer with Play, About, and Resources links appears on every page. About tells the MatheMusic/SANCP research story (with the four SANCP objectives and a Creative Commons Attribution notice); Resources links out to lesson-plan folders and example videos.
 
 ### A known placeholder sound
 
@@ -53,6 +54,7 @@ In scope, and working today:
 - Installing as a PWA on a phone
 - Saving patterns locally (up to 50) and loading/renaming/deleting them from "My Patterns" — stored only in that browser's local storage, with no account and no sync between devices
 - Sharing a pattern as a link that encodes the pattern itself, so opening it elsewhere reproduces it with no account or server needed
+- Footer with About and Resources pages, linking out to external lesson materials and video examples
 
 Not included (by design, for this POC):
 - User accounts or logins
@@ -68,4 +70,5 @@ Not included (by design, for this POC):
 - Scripts (from `package.json`): `npm run dev` (Vite dev server), `npm run build` (`tsc -b && vite build`), `npm run lint` (ESLint), `npm run preview` (serve the production build locally), `npm test` (Vitest + React Testing Library, single run), `npm run test:watch` (Vitest watch mode).
 - All beat/audio scheduling runs on `Tone.Transport`/`Tone.Sequence` — no `setInterval`/`setTimeout` — to avoid the timing drift the old PHP app suffered from.
 - The pattern library is stored under the `mathemusic.library.v1` key in `localStorage` (`src/lib/storage.ts`), capped at `MAX_SAVED_PATTERNS` (`src/constants/limits.ts`). If storage is unavailable (e.g. private browsing), Save/My Patterns disable with an inline note instead of crashing; if storage fills up, the Save dialog blocks with a message instead. Share doesn't touch storage, so it keeps working either way.
+- View routing (`src/lib/route.ts`, `src/state/useHashRoute.ts`) is also hash-based: `#about`/`#resources` switch to the About/Resources pages, `#play` returns to the app, and anything else (including share-link hashes) falls back to the app view — so the two hash mechanisms don't collide.
 - See `CLAUDE.md` for the agent workflow used to build features in this repo.

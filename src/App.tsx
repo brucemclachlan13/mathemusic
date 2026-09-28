@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
 import { useSequencer } from './audio/useSequencer';
+import { AboutPage } from './components/AboutPage';
 import { BeatGrid } from './components/BeatGrid';
 import { GridSizeControls } from './components/GridSizeControls';
 import { Header } from './components/Header';
@@ -9,9 +10,12 @@ import { PatternLibraryControls } from './components/library/PatternLibraryContr
 import { SaveDialog } from './components/library/SaveDialog';
 import { ShareDialog } from './components/library/ShareDialog';
 import { SharedPatternBanner } from './components/library/SharedPatternBanner';
+import { ResourcesPage } from './components/ResourcesPage';
+import { SiteFooter } from './components/SiteFooter';
 import { TempoSlider } from './components/TempoSlider';
 import { TransportControls } from './components/TransportControls';
 import { createInitialPatternFromLocation, patternReducer } from './state/patternReducer';
+import { useHashRoute } from './state/useHashRoute';
 import { useLibrary } from './state/useLibrary';
 import type { InstrumentId, SavedPattern } from './types/pattern';
 
@@ -26,6 +30,17 @@ function App() {
   const [saveDialogInitialName, setSaveDialogInitialName] = useState('');
   const { patterns, storageStatus, savePattern, renamePattern, deletePattern } = useLibrary();
   const { isPlaying, isLoaded, playheadIndex, play, stop } = useSequencer(pattern);
+  const route = useHashRoute();
+
+  // Leaving the app view shouldn't leave a dialog open (reachable via keyboard:
+  // Modal has no focus trap) to silently reopen when the user navigates back.
+  // Adjusted during render, not an effect, so it takes effect before the first
+  // paint of the new route instead of causing an extra render.
+  const [prevRoute, setPrevRoute] = useState(route);
+  if (route !== prevRoute) {
+    setPrevRoute(route);
+    if (route !== 'app') setDialog(null);
+  }
 
   // A refresh shouldn't re-load the shared pattern or bring the banner back.
   useEffect(() => {
@@ -33,6 +48,11 @@ function App() {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
   }, []);
+
+  // Leaving the app view shouldn't leave the sequencer running unattended.
+  useEffect(() => {
+    if (route !== 'app' && isPlaying) stop();
+  }, [route, isPlaying, stop]);
 
   const toggleStep = useCallback((index: number) => dispatch({ type: 'toggleStep', index }), []);
   const setBars = useCallback((bars: number) => dispatch({ type: 'setBars', bars }), []);
@@ -88,65 +108,78 @@ function App() {
   return (
     <div className="flex min-h-screen flex-col bg-mm-paper">
       <Header />
-      {sharedLinkState !== 'none' && (
-        <SharedPatternBanner
-          variant={sharedLinkState}
-          onSave={handleBannerSave}
-          onDismiss={() => setSharedLinkState('none')}
-        />
-      )}
-      <main className="flex-1 space-y-4 px-3 pb-28 pt-3">
-        <InstrumentPicker selected={pattern.instrument} onSelect={setInstrument} />
-        <GridSizeControls
-          bars={pattern.bars}
-          beatsPerBar={pattern.beatsPerBar}
-          onBarsChange={setBars}
-          onBeatsPerBarChange={setBeatsPerBar}
-        />
-        {!hasActiveBeats && (
-          <p className="text-center text-sm font-semibold text-mm-muted">
-            Tap beats below to build a rhythm, then press Play.
-          </p>
-        )}
-        <BeatGrid
-          bars={pattern.bars}
-          beatsPerBar={pattern.beatsPerBar}
-          steps={pattern.steps}
-          playheadIndex={playheadIndex}
-          onToggleStep={toggleStep}
-        />
-      </main>
-      <div className="sticky bottom-0 flex flex-col gap-3 border-t-2 border-mm-ink bg-mm-paper p-3">
-        <TempoSlider bpm={pattern.bpm} onChange={setBpm} />
-        <TransportControls isPlaying={isPlaying} isLoaded={isLoaded} onPlay={handlePlay} onStop={stop} onClear={clear} />
-        <PatternLibraryControls
-          patternCount={patterns.length}
-          storageUnavailable={storageUnavailable}
-          onSave={openSaveDialog}
-          onOpenList={() => setDialog('list')}
-          onShare={() => setDialog('share')}
-        />
-      </div>
+      {route === 'app' && (
+        <>
+          {sharedLinkState !== 'none' && (
+            <SharedPatternBanner
+              variant={sharedLinkState}
+              onSave={handleBannerSave}
+              onDismiss={() => setSharedLinkState('none')}
+            />
+          )}
+          <main className="flex-1 space-y-4 px-3 pb-28 pt-3">
+            <InstrumentPicker selected={pattern.instrument} onSelect={setInstrument} />
+            <GridSizeControls
+              bars={pattern.bars}
+              beatsPerBar={pattern.beatsPerBar}
+              onBarsChange={setBars}
+              onBeatsPerBarChange={setBeatsPerBar}
+            />
+            {!hasActiveBeats && (
+              <p className="text-center text-sm font-semibold text-mm-muted">
+                Tap beats below to build a rhythm, then press Play.
+              </p>
+            )}
+            <BeatGrid
+              bars={pattern.bars}
+              beatsPerBar={pattern.beatsPerBar}
+              steps={pattern.steps}
+              playheadIndex={playheadIndex}
+              onToggleStep={toggleStep}
+            />
+          </main>
+          <div className="sticky bottom-0 flex flex-col gap-3 border-t-2 border-mm-ink bg-mm-paper p-3">
+            <TempoSlider bpm={pattern.bpm} onChange={setBpm} />
+            <TransportControls
+              isPlaying={isPlaying}
+              isLoaded={isLoaded}
+              onPlay={handlePlay}
+              onStop={stop}
+              onClear={clear}
+            />
+            <PatternLibraryControls
+              patternCount={patterns.length}
+              storageUnavailable={storageUnavailable}
+              onSave={openSaveDialog}
+              onOpenList={() => setDialog('list')}
+              onShare={() => setDialog('share')}
+            />
+          </div>
 
-      {dialog === 'save' && (
-        <SaveDialog
-          patterns={patterns}
-          storageStatus={storageStatus}
-          initialName={saveDialogInitialName}
-          onSave={handleSaveSubmit}
-          onClose={() => setDialog(null)}
-        />
+          {dialog === 'save' && (
+            <SaveDialog
+              patterns={patterns}
+              storageStatus={storageStatus}
+              initialName={saveDialogInitialName}
+              onSave={handleSaveSubmit}
+              onClose={() => setDialog(null)}
+            />
+          )}
+          {dialog === 'list' && (
+            <PatternList
+              patterns={patterns}
+              onLoad={handleLoad}
+              onRename={renamePattern}
+              onDelete={deletePattern}
+              onClose={() => setDialog(null)}
+            />
+          )}
+          {dialog === 'share' && <ShareDialog pattern={pattern} onClose={() => setDialog(null)} />}
+        </>
       )}
-      {dialog === 'list' && (
-        <PatternList
-          patterns={patterns}
-          onLoad={handleLoad}
-          onRename={renamePattern}
-          onDelete={deletePattern}
-          onClose={() => setDialog(null)}
-        />
-      )}
-      {dialog === 'share' && <ShareDialog pattern={pattern} onClose={() => setDialog(null)} />}
+      {route === 'about' && <AboutPage />}
+      {route === 'resources' && <ResourcesPage />}
+      <SiteFooter currentRoute={route} />
     </div>
   );
 }
