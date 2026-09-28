@@ -37,7 +37,7 @@ export function InstrumentPicker({ selected, onSelect }: InstrumentPickerProps) 
             </span>
             {instrument.isPlaceholderSample && (
               <span className="w-16 text-center text-[9px] leading-tight text-mm-muted">
-                *Placeholder sample — not a real finger piano sound
+
               </span>
             )}
           </div>
