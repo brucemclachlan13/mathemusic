@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { PatternLibraryControls } from './PatternLibraryControls';
+import { en } from '../../i18n/locales/en';
 
 describe('PatternLibraryControls', () => {
   it('shows no count badge when there are no saved patterns', () => {
@@ -22,10 +23,10 @@ describe('PatternLibraryControls', () => {
     render(
       <PatternLibraryControls patternCount={2} storageUnavailable={true} onSave={vi.fn()} onOpenList={vi.fn()} onShare={vi.fn()} />,
     );
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /my patterns/i })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Share' })).toBeEnabled();
-    expect(screen.getByText(/saving isn't available in this browser mode/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: en.library.controls.save })).toBeDisabled();
+    expect(screen.getByRole('button', { name: new RegExp(en.library.controls.myPatterns, 'i') })).toBeDisabled();
+    expect(screen.getByRole('button', { name: en.library.controls.share })).toBeEnabled();
+    expect(screen.getByText(en.library.controls.storageUnavailableNote)).toBeInTheDocument();
   });
 
   it('calls the right handler for each button', async () => {
@@ -35,9 +36,9 @@ describe('PatternLibraryControls', () => {
     const user = userEvent.setup();
     render(<PatternLibraryControls patternCount={0} storageUnavailable={false} onSave={onSave} onOpenList={onOpenList} onShare={onShare} />);
 
-    await user.click(screen.getByRole('button', { name: 'Save' }));
-    await user.click(screen.getByRole('button', { name: /my patterns/i }));
-    await user.click(screen.getByRole('button', { name: 'Share' }));
+    await user.click(screen.getByRole('button', { name: en.library.controls.save }));
+    await user.click(screen.getByRole('button', { name: new RegExp(en.library.controls.myPatterns, 'i') }));
+    await user.click(screen.getByRole('button', { name: en.library.controls.share }));
 
     expect(onSave).toHaveBeenCalledTimes(1);
     expect(onOpenList).toHaveBeenCalledTimes(1);

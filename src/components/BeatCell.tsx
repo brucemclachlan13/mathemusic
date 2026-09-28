@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { beatFraction } from '../lib/fractions';
+import { useTranslation } from '../i18n/useTranslation';
 import { FractionLabel } from './FractionLabel';
 
 interface BeatCellProps {
@@ -12,6 +13,7 @@ interface BeatCellProps {
 }
 
 function BeatCellComponent({ bar, beat, beatsPerBar, isActive, isPlayhead, onToggle }: BeatCellProps) {
+  const { t } = useTranslation();
   const fraction = beatFraction(beat, beatsPerBar);
   const stateClasses = isActive
     ? 'bg-mm-teal-soft border-2 border-mm-ink'
@@ -23,9 +25,14 @@ function BeatCellComponent({ bar, beat, beatsPerBar, isActive, isPlayhead, onTog
       type="button"
       onClick={onToggle}
       aria-pressed={isActive}
-      aria-label={`Bar ${bar + 1} beat ${beat + 1} of ${beatsPerBar}, ${fraction.numerator} ${
-        fraction.denominator === 1 ? 'whole' : `${fraction.denominator}ths`
-      }, ${isActive ? 'on' : 'off'}`}
+      aria-label={t.beatCell.label({
+        bar,
+        beatsPerBar,
+        beatIndex: beat,
+        numerator: fraction.numerator,
+        denominator: fraction.denominator,
+        isActive,
+      })}
       className={`relative flex items-center justify-center rounded-cell transition-transform ${stateClasses} ${playheadClasses}`}
       style={{ minHeight: 'var(--spacing-cell)', minWidth: 'var(--spacing-cell)' }}
     >

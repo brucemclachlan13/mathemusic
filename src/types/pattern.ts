@@ -2,7 +2,6 @@ export type InstrumentId = 'clapping' | 'drums' | 'finger-piano' | 'kudu-horn' |
 
 export interface Instrument {
   id: InstrumentId;
-  label: string;
   gifUrl: string;
   sampleUrl: string;
   isPlaceholderSample?: boolean;

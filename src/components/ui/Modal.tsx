@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
+import { useTranslation } from '../../i18n/useTranslation';
 
 interface ModalProps {
   titleId: string;
@@ -10,6 +11,7 @@ interface ModalProps {
 
 // No focus trap here (Tab can escape to the page) — acceptable for this POC.
 export function Modal({ titleId, title, onClose, children }: ModalProps) {
+  const { t } = useTranslation();
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -47,7 +49,7 @@ export function Modal({ titleId, title, onClose, children }: ModalProps) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t.modal.close}
             className="flex h-11 w-11 flex-none items-center justify-center rounded-cell border-2 border-mm-ink bg-mm-paper text-xl font-extrabold text-mm-ink"
           >
             ×

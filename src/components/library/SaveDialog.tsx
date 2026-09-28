@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Modal } from '../ui/Modal';
 import { normalizeName } from '../../state/libraryReducer';
 import { MAX_SAVED_PATTERNS } from '../../constants/limits';
+import { useTranslation } from '../../i18n/useTranslation';
 import type { SavedPattern, StorageStatus } from '../../types/pattern';
 
 interface SaveDialogProps {
@@ -13,6 +14,7 @@ interface SaveDialogProps {
 }
 
 export function SaveDialog({ patterns, storageStatus, initialName = '', onSave, onClose }: SaveDialogProps) {
+  const { t } = useTranslation();
   const [name, setName] = useState(initialName);
   const [confirming, setConfirming] = useState(false);
 
@@ -37,10 +39,10 @@ export function SaveDialog({ patterns, storageStatus, initialName = '', onSave, 
   };
 
   return (
-    <Modal titleId="save-dialog-title" title="Save Pattern" onClose={onClose}>
+    <Modal titleId="save-dialog-title" title={t.library.saveDialog.title} onClose={onClose}>
       <div className="flex flex-col gap-3">
         <label htmlFor="save-name" className="text-xs font-extrabold uppercase tracking-tight text-mm-ink">
-          Name
+          {t.library.saveDialog.nameLabel}
         </label>
         <input
           id="save-name"
@@ -49,22 +51,16 @@ export function SaveDialog({ patterns, storageStatus, initialName = '', onSave, 
           value={name}
           onChange={(e) => handleNameChange(e.target.value)}
           className="h-11 rounded-cell border-2 border-mm-ink bg-mm-paper px-3 text-mm-ink"
-          placeholder="My rhythm"
+          placeholder={t.library.saveDialog.namePlaceholder}
         />
 
         {existing && (
-          <p className="text-sm font-semibold text-mm-orange">
-            A pattern called &ldquo;{existing.name}&rdquo; already exists — saving will replace it.
-          </p>
+          <p className="text-sm font-semibold text-mm-orange">{t.library.saveDialog.overwriteWarning(existing.name)}</p>
         )}
         {atCap && (
-          <p className="text-sm font-semibold text-mm-red">
-            You can save up to {MAX_SAVED_PATTERNS} patterns — delete one first.
-          </p>
+          <p className="text-sm font-semibold text-mm-red">{t.library.saveDialog.atCapWarning(MAX_SAVED_PATTERNS)}</p>
         )}
-        {isFull && (
-          <p className="text-sm font-semibold text-mm-red">Storage is full — delete a saved pattern to free up space.</p>
-        )}
+        {isFull && <p className="text-sm font-semibold text-mm-red">{t.library.saveDialog.storageFullWarning}</p>}
 
         <button
           type="button"
@@ -72,7 +68,7 @@ export function SaveDialog({ patterns, storageStatus, initialName = '', onSave, 
           onClick={handleSaveClick}
           className="flex h-11 items-center justify-center rounded-cell border-2 border-mm-ink bg-mm-teal px-4 font-extrabold uppercase tracking-tight text-mm-ink disabled:opacity-40"
         >
-          {existing && confirming ? 'Replace Pattern' : 'Save'}
+          {existing && confirming ? t.library.saveDialog.replace : t.library.saveDialog.save}
         </button>
       </div>
     </Modal>

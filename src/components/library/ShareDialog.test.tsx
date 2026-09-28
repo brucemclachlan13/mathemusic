@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ShareDialog } from './ShareDialog';
 import { createInitialPattern } from '../../state/patternReducer';
+import { en } from '../../i18n/locales/en';
 
 function defineNavigatorProp(name: 'clipboard' | 'share', value: unknown) {
   Object.defineProperty(navigator, name, { value, configurable: true });
@@ -23,13 +24,13 @@ describe('ShareDialog', () => {
 
     render(<ShareDialog pattern={createInitialPattern()} onClose={vi.fn()} />);
 
-    const link = screen.getByLabelText('Shareable link') as HTMLInputElement;
+    const link = screen.getByLabelText(en.share.linkAria) as HTMLInputElement;
     expect(link.value).toContain('#p=1.1.4.c.90.');
 
-    await user.click(screen.getByRole('button', { name: 'Copy Link' }));
+    await user.click(screen.getByRole('button', { name: en.share.copyLink }));
 
     expect(writeText).toHaveBeenCalledWith(link.value);
-    expect(await screen.findByRole('button', { name: 'Copied!' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: en.share.copied })).toBeInTheDocument();
   });
 
   it('falls back to select-and-instruct when the clipboard API is unavailable', () => {
@@ -39,12 +40,12 @@ describe('ShareDialog', () => {
 
     render(<ShareDialog pattern={createInitialPattern()} onClose={vi.fn()} />);
 
-    expect(screen.getByText(/select the link above and copy it manually/i)).toBeInTheDocument();
+    expect(screen.getByText(en.share.manualCopyHint)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Copy Link' }));
+    fireEvent.click(screen.getByRole('button', { name: en.share.copyLink }));
 
     expect(selectSpy).toHaveBeenCalled();
-    expect(screen.queryByRole('button', { name: 'Copied!' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: en.share.copied })).not.toBeInTheDocument();
   });
 
   it('shows a Share button that calls navigator.share when it exists', async () => {
@@ -54,15 +55,15 @@ describe('ShareDialog', () => {
 
     render(<ShareDialog pattern={createInitialPattern()} onClose={vi.fn()} />);
 
-    const shareButton = screen.getByRole('button', { name: 'Share…' });
+    const shareButton = screen.getByRole('button', { name: en.share.shareEllipsis });
     await user.click(shareButton);
 
-    expect(share).toHaveBeenCalledWith(expect.objectContaining({ title: 'MatheMusic pattern' }));
+    expect(share).toHaveBeenCalledWith(expect.objectContaining({ title: en.share.shareTitle }));
   });
 
   it('omits the Share button when navigator.share does not exist', () => {
     defineNavigatorProp('share', undefined);
     render(<ShareDialog pattern={createInitialPattern()} onClose={vi.fn()} />);
-    expect(screen.queryByRole('button', { name: /share…/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: en.share.shareEllipsis })).not.toBeInTheDocument();
   });
 });

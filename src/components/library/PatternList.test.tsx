@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { PatternList } from './PatternList';
 import { createInitialPattern } from '../../state/patternReducer';
+import { en } from '../../i18n/locales/en';
 import type { SavedPattern } from '../../types/pattern';
 
 function makeSaved(overrides: Partial<SavedPattern> = {}): SavedPattern {
@@ -19,7 +20,7 @@ function makeSaved(overrides: Partial<SavedPattern> = {}): SavedPattern {
 describe('PatternList', () => {
   it('shows an empty state when there are no saved patterns', () => {
     render(<PatternList patterns={[]} onLoad={vi.fn()} onRename={vi.fn()} onDelete={vi.fn()} onClose={vi.fn()} />);
-    expect(screen.getByText(/no saved patterns yet/i)).toBeInTheDocument();
+    expect(screen.getByText(en.library.list.emptyState)).toBeInTheDocument();
   });
 
   it('renders a summary line and calls onLoad with the saved pattern', async () => {
@@ -28,9 +29,11 @@ describe('PatternList', () => {
     const saved = makeSaved();
     render(<PatternList patterns={[saved]} onLoad={onLoad} onRename={vi.fn()} onDelete={vi.fn()} onClose={vi.fn()} />);
 
-    expect(screen.getByText('2 bars · 4 beats · 95 BPM')).toBeInTheDocument();
+    expect(
+      screen.getByText(en.library.list.summary({ bars: 2, beatsPerBar: 4, bpm: 95 })),
+    ).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: `Load ${saved.name}` }));
+    await user.click(screen.getByRole('button', { name: en.library.list.loadAria(saved.name) }));
     expect(onLoad).toHaveBeenCalledWith(saved);
   });
 
@@ -40,11 +43,11 @@ describe('PatternList', () => {
     const saved = makeSaved();
     render(<PatternList patterns={[saved]} onLoad={vi.fn()} onRename={vi.fn()} onDelete={onDelete} onClose={vi.fn()} />);
 
-    const deleteButton = screen.getByRole('button', { name: `Delete ${saved.name}` });
+    const deleteButton = screen.getByRole('button', { name: en.library.list.deleteAria(saved.name) });
     await user.click(deleteButton);
     expect(onDelete).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole('button', { name: `Confirm delete ${saved.name}` }));
+    await user.click(screen.getByRole('button', { name: en.library.list.confirmDeleteAria(saved.name) }));
     expect(onDelete).toHaveBeenCalledWith(saved.id);
   });
 
@@ -55,25 +58,25 @@ describe('PatternList', () => {
     const b = makeSaved({ id: 'b', name: 'Beta' });
     render(<PatternList patterns={[a, b]} onLoad={vi.fn()} onRename={onRename} onDelete={vi.fn()} onClose={vi.fn()} />);
 
-    await user.click(screen.getByRole('button', { name: 'Rename Alpha' }));
-    const input = screen.getByLabelText('Rename Alpha');
+    await user.click(screen.getByRole('button', { name: en.library.list.renameAria('Alpha') }));
+    const input = screen.getByLabelText(en.library.list.renameAria('Alpha'));
     await user.clear(input);
     await user.type(input, 'Beta');
 
-    expect(screen.getByText(/already exists/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Confirm rename of Alpha' })).toBeDisabled();
+    expect(screen.getByText(en.library.list.collisionWarning('Beta'))).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: en.library.list.confirmRenameAria('Alpha') })).toBeDisabled();
 
     await user.clear(input);
     await user.type(input, 'Gamma');
-    await user.click(screen.getByRole('button', { name: 'Confirm rename of Alpha' }));
+    await user.click(screen.getByRole('button', { name: en.library.list.confirmRenameAria('Alpha') }));
     expect(onRename).toHaveBeenCalledWith('a', 'Gamma');
   });
 
   it('gives every action button an accessible name that includes the pattern name', () => {
     const saved = makeSaved({ name: 'Cool Groove' });
     render(<PatternList patterns={[saved]} onLoad={vi.fn()} onRename={vi.fn()} onDelete={vi.fn()} onClose={vi.fn()} />);
-    expect(screen.getByRole('button', { name: 'Load Cool Groove' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Rename Cool Groove' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Delete Cool Groove' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: en.library.list.loadAria('Cool Groove') })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: en.library.list.renameAria('Cool Groove') })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: en.library.list.deleteAria('Cool Groove') })).toBeInTheDocument();
   });
 });

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
 import { useSequencer } from './audio/useSequencer';
+import { useTranslation } from './i18n/useTranslation';
 import { AboutPage } from './components/AboutPage';
 import { BeatGrid } from './components/BeatGrid';
 import { GridSizeControls } from './components/GridSizeControls';
@@ -22,6 +23,7 @@ import type { InstrumentId, SavedPattern } from './types/pattern';
 type DialogState = null | 'save' | 'list' | 'share';
 
 function App() {
+  const { t } = useTranslation();
   // Decoded once (via this lazy initializer) and shared below, instead of parsing the hash twice.
   const [initialLocation] = useState(() => createInitialPatternFromLocation(window.location.hash));
   const [pattern, dispatch] = useReducer(patternReducer, initialLocation.pattern);
@@ -98,9 +100,9 @@ function App() {
   }, []);
 
   const handleBannerSave = useCallback(() => {
-    setSaveDialogInitialName('Shared pattern');
+    setSaveDialogInitialName(t.library.saveDialog.sharedPatternName);
     setDialog('save');
-  }, []);
+  }, [t]);
 
   const hasActiveBeats = pattern.steps.some(Boolean);
   const storageUnavailable = storageStatus === 'unavailable';
@@ -126,9 +128,7 @@ function App() {
               onBeatsPerBarChange={setBeatsPerBar}
             />
             {!hasActiveBeats && (
-              <p className="text-center text-sm font-semibold text-mm-muted">
-                Tap beats below to build a rhythm, then press Play.
-              </p>
+              <p className="text-center text-sm font-semibold text-mm-muted">{t.grid.tapPrompt}</p>
             )}
             <BeatGrid
               bars={pattern.bars}
