@@ -20,6 +20,7 @@ Open **http://localhost:5173** in your browser. The page reloads automatically a
 - **Instruments** — pick one of five sounds (Clapping, Drums, Finger Piano, Kudu Horn, Maracas) from the row of animated icons. Tapping an instrument icon also previews its sound.
 - **Play / Stop / Clear** — Play starts the pattern looping at the current tempo, with the active beat highlighted as it plays; Stop halts it and resets the playhead; Clear turns off every beat without changing the grid size or instrument.
 - **Tempo slider** — 40 to 200 BPM, defaults to 90.
+- **My Patterns and Share** — Save the current pattern under a name (saving over an existing name asks you to confirm before replacing it), then browse, Load, Rename, or Delete saved patterns from the "My Patterns" list. Share generates a link that encodes the whole pattern (bars, beats, steps, instrument, tempo) so opening it on another device or browser reproduces it exactly, with no server involved. Opening a shared link shows a banner offering to save it into My Patterns.
 
 ### A known placeholder sound
 
@@ -50,10 +51,12 @@ In scope, and working today:
 - The 5 instrument sounds and Play/Stop/Clear transport
 - The tempo slider
 - Installing as a PWA on a phone
+- Saving patterns locally (up to 50) and loading/renaming/deleting them from "My Patterns" — stored only in that browser's local storage, with no account and no sync between devices
+- Sharing a pattern as a link that encodes the pattern itself, so opening it elsewhere reproduces it with no account or server needed
 
 Not included (by design, for this POC):
 - User accounts or logins
-- Saving or sharing patterns (nothing persists after you close/reload the page)
+- Cloud sync or multi-device libraries (saved patterns stay on the one browser that saved them)
 - Classroom or multi-user features
 - Any language other than English
 - Recording your own custom sounds
@@ -64,4 +67,5 @@ Not included (by design, for this POC):
 - Stack: React 19 + TypeScript, Vite 7, Tailwind CSS 4, [Tone.js](https://tonejs.github.io/) for audio scheduling, `vite-plugin-pwa` for the manifest/service worker.
 - Scripts (from `package.json`): `npm run dev` (Vite dev server), `npm run build` (`tsc -b && vite build`), `npm run lint` (ESLint), `npm run preview` (serve the production build locally), `npm test` (Vitest + React Testing Library, single run), `npm run test:watch` (Vitest watch mode).
 - All beat/audio scheduling runs on `Tone.Transport`/`Tone.Sequence` — no `setInterval`/`setTimeout` — to avoid the timing drift the old PHP app suffered from.
+- The pattern library is stored under the `mathemusic.library.v1` key in `localStorage` (`src/lib/storage.ts`), capped at `MAX_SAVED_PATTERNS` (`src/constants/limits.ts`). If storage is unavailable (e.g. private browsing), Save/My Patterns disable with an inline note instead of crashing; if storage fills up, the Save dialog blocks with a message instead. Share doesn't touch storage, so it keeps working either way.
 - See `CLAUDE.md` for the agent workflow used to build features in this repo.

@@ -1,17 +1,38 @@
-import { useCallback, useReducer } from 'react';
+import { useCallback, useEffect, useReducer, useState } from 'react';
 import { useSequencer } from './audio/useSequencer';
 import { BeatGrid } from './components/BeatGrid';
 import { GridSizeControls } from './components/GridSizeControls';
 import { Header } from './components/Header';
 import { InstrumentPicker } from './components/InstrumentPicker';
+import { PatternList } from './components/library/PatternList';
+import { PatternLibraryControls } from './components/library/PatternLibraryControls';
+import { SaveDialog } from './components/library/SaveDialog';
+import { ShareDialog } from './components/library/ShareDialog';
+import { SharedPatternBanner } from './components/library/SharedPatternBanner';
 import { TempoSlider } from './components/TempoSlider';
 import { TransportControls } from './components/TransportControls';
-import { createInitialPattern, patternReducer } from './state/patternReducer';
-import type { InstrumentId } from './types/pattern';
+import { createInitialPatternFromLocation, patternReducer } from './state/patternReducer';
+import { useLibrary } from './state/useLibrary';
+import type { InstrumentId, SavedPattern } from './types/pattern';
+
+type DialogState = null | 'save' | 'list' | 'share';
 
 function App() {
-  const [pattern, dispatch] = useReducer(patternReducer, undefined, createInitialPattern);
+  // Decoded once (via this lazy initializer) and shared below, instead of parsing the hash twice.
+  const [initialLocation] = useState(() => createInitialPatternFromLocation(window.location.hash));
+  const [pattern, dispatch] = useReducer(patternReducer, initialLocation.pattern);
+  const [sharedLinkState, setSharedLinkState] = useState(initialLocation.sharedLinkState);
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const [saveDialogInitialName, setSaveDialogInitialName] = useState('');
+  const { patterns, storageStatus, savePattern, renamePattern, deletePattern } = useLibrary();
   const { isPlaying, isLoaded, playheadIndex, play, stop } = useSequencer(pattern);
+
+  // A refresh shouldn't re-load the shared pattern or bring the banner back.
+  useEffect(() => {
+    if (window.location.hash.includes('p=')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, []);
 
   const toggleStep = useCallback((index: number) => dispatch({ type: 'toggleStep', index }), []);
   const setBars = useCallback((bars: number) => dispatch({ type: 'setBars', bars }), []);
@@ -30,11 +51,50 @@ function App() {
     void play();
   };
 
+  const handleLoad = useCallback(
+    (saved: SavedPattern) => {
+      // Stop first: the sequencer rebuild resets the playhead to 0, which would jerk mid-bar if running.
+      stop();
+      dispatch({ type: 'loadPattern', pattern: saved.pattern });
+      setDialog(null);
+    },
+    [stop],
+  );
+
+  const handleSaveSubmit = useCallback(
+    (name: string) => {
+      savePattern(name, pattern);
+      setDialog(null);
+      setSaveDialogInitialName('');
+      // Whatever prompted the save (banner or the toolbar) no longer needs the "shared link" callout.
+      setSharedLinkState('none');
+    },
+    [pattern, savePattern],
+  );
+
+  const openSaveDialog = useCallback(() => {
+    setSaveDialogInitialName('');
+    setDialog('save');
+  }, []);
+
+  const handleBannerSave = useCallback(() => {
+    setSaveDialogInitialName('Shared pattern');
+    setDialog('save');
+  }, []);
+
   const hasActiveBeats = pattern.steps.some(Boolean);
+  const storageUnavailable = storageStatus === 'unavailable';
 
   return (
     <div className="flex min-h-screen flex-col bg-mm-paper">
       <Header />
+      {sharedLinkState !== 'none' && (
+        <SharedPatternBanner
+          variant={sharedLinkState}
+          onSave={handleBannerSave}
+          onDismiss={() => setSharedLinkState('none')}
+        />
+      )}
       <main className="flex-1 space-y-4 px-3 pb-28 pt-3">
         <InstrumentPicker selected={pattern.instrument} onSelect={setInstrument} />
         <GridSizeControls
@@ -59,7 +119,34 @@ function App() {
       <div className="sticky bottom-0 flex flex-col gap-3 border-t-2 border-mm-ink bg-mm-paper p-3">
         <TempoSlider bpm={pattern.bpm} onChange={setBpm} />
         <TransportControls isPlaying={isPlaying} isLoaded={isLoaded} onPlay={handlePlay} onStop={stop} onClear={clear} />
+        <PatternLibraryControls
+          patternCount={patterns.length}
+          storageUnavailable={storageUnavailable}
+          onSave={openSaveDialog}
+          onOpenList={() => setDialog('list')}
+          onShare={() => setDialog('share')}
+        />
       </div>
+
+      {dialog === 'save' && (
+        <SaveDialog
+          patterns={patterns}
+          storageStatus={storageStatus}
+          initialName={saveDialogInitialName}
+          onSave={handleSaveSubmit}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog === 'list' && (
+        <PatternList
+          patterns={patterns}
+          onLoad={handleLoad}
+          onRename={renamePattern}
+          onDelete={deletePattern}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog === 'share' && <ShareDialog pattern={pattern} onClose={() => setDialog(null)} />}
     </div>
   );
 }

@@ -66,4 +66,39 @@ describe('patternReducer', () => {
     expect(cleared.bars).toBe(toggled.bars);
     expect(cleared.beatsPerBar).toBe(toggled.beatsPerBar);
   });
+
+  it('loadPattern replaces the whole state with a sanitized version of the payload', () => {
+    const state = createInitialPattern();
+    const loaded = patternReducer(state, {
+      type: 'loadPattern',
+      pattern: { bars: 2, beatsPerBar: 3, steps: [true, false, false, false, true, false], instrument: 'drums', bpm: 120 },
+    });
+    expect(loaded).toEqual({
+      bars: 2,
+      beatsPerBar: 3,
+      steps: [true, false, false, false, true, false],
+      instrument: 'drums',
+      bpm: 120,
+    });
+  });
+
+  it('loadPattern clamps an out-of-range payload instead of trusting it', () => {
+    const state = createInitialPattern();
+    const loaded = patternReducer(state, {
+      type: 'loadPattern',
+      pattern: { bars: MAX_BARS + 5, beatsPerBar: 4, steps: [], instrument: 'drums', bpm: MAX_BPM + 5 },
+    });
+    expect(loaded.bars).toBe(MAX_BARS);
+    expect(loaded.bpm).toBe(MAX_BPM);
+  });
+
+  it('loadPattern falls back to the current state when the payload is unsalvageable', () => {
+    const state = createInitialPattern();
+    // bars/beatsPerBar of 0 means there is no grid at all, so sanitizePattern rejects it outright.
+    const loaded = patternReducer(state, {
+      type: 'loadPattern',
+      pattern: { bars: 0, beatsPerBar: 0, steps: [], instrument: 'drums', bpm: 90 },
+    });
+    expect(loaded).toBe(state);
+  });
 });
