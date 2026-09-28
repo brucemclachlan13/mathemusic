@@ -62,6 +62,6 @@ Not included (by design, for this POC):
 ## Developer notes
 
 - Stack: React 19 + TypeScript, Vite 7, Tailwind CSS 4, [Tone.js](https://tonejs.github.io/) for audio scheduling, `vite-plugin-pwa` for the manifest/service worker.
-- Scripts (from `package.json`): `npm run dev` (Vite dev server), `npm run build` (`tsc -b && vite build`), `npm run lint` (ESLint), `npm run preview` (serve the production build locally).
+- Scripts (from `package.json`): `npm run dev` (Vite dev server), `npm run build` (`tsc -b && vite build`), `npm run lint` (ESLint), `npm run preview` (serve the production build locally), `npm test` (Vitest + React Testing Library, single run), `npm run test:watch` (Vitest watch mode).
 - All beat/audio scheduling runs on `Tone.Transport`/`Tone.Sequence` — no `setInterval`/`setTimeout` — to avoid the timing drift the old PHP app suffered from.
 - See `CLAUDE.md` for the agent workflow used to build features in this repo.

@@ -13,5 +13,6 @@ You implement MatheMusic's React + TypeScript frontend. Match existing patterns;
 4. **PWA:** keep the manifest and service worker precache list (vite-plugin-pwa) in sync with any new static assets; mind precache size for large binaries (audio/images/gifs).
 5. English-only for now — no i18n/translation-key structure needed unless one already exists in the repo.
 6. Follow CLAUDE.md's code-comment conventions: comments say why, in one line, or not at all.
-7. Run `npm run build` and `npm run lint` before reporting done.
-8. Report briefly, starting with the result: files changed, build/lint results, and anything left undone or uncertain.
+7. **Tests are part of the feature, not a follow-up.** Any new or changed reducer, `src/lib/*` logic, or non-trivial component gets Vitest/RTL tests in the same change — see CLAUDE.md's Testing section for conventions (jsdom, manual `afterEach(cleanup)`, tests live next to the code they cover).
+8. Run `npm run build`, `npm run lint`, and `npm test` before reporting done.
+9. Report briefly, starting with the result: files changed, build/lint/test results, and anything left undone or uncertain.
