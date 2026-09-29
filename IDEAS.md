@@ -55,7 +55,7 @@ These cut against the current "no accounts, no multi-user" scope note in the REA
 - **Home-screen icon polish and splash screens** per-platform (iOS/Android have different PWA icon/splash conventions) — currently just a basic manifest per the scaffold.
 - **Haptic feedback on tap** (`navigator.vibrate`) for the beat grid on supported devices, reinforcing the tactile "you just placed a beat" moment.
 - **Undo/redo for grid edits**, since `patternReducer` already centralizes state transitions — an undo stack could be a relatively small addition on top of the existing reducer.
-- **Multi-language support.** Explicitly out of scope per CLAUDE.md until an i18n structure exists, but worth flagging here as the natural next step once the English POC stabilizes (fraction terminology in particular will need care per locale).
+- **Remaining South African languages.** The i18n structure now exists and covers English, Afrikaans, and isiXhosa (the latter two are machine-drafted first passes awaiting native-speaker review); the other 8 official South African languages are the natural next step, each needing the same curriculum/fraction-terminology care already flagged in the existing locale files.
 
 ## 7. Stretch / exploratory
 

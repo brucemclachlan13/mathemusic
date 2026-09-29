@@ -34,4 +34,12 @@ describe('resolveInitialLanguage', () => {
   it('falls back to en when there are no navigator languages at all', () => {
     expect(resolveInitialLanguage(null, [])).toBe('en');
   });
+
+  it('matches an xh-ZA navigator language to xh', () => {
+    expect(resolveInitialLanguage(null, ['xh-ZA', 'en-US'])).toBe('xh');
+  });
+
+  it('prefers a stored xh over navigator languages', () => {
+    expect(resolveInitialLanguage('xh', ['en-US'])).toBe('xh');
+  });
 });

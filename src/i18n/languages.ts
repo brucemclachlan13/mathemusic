@@ -3,9 +3,9 @@ import { en } from './locales/en';
 export const AVAILABLE_LANGUAGES = [
   { code: 'en', nativeName: 'English', load: () => Promise.resolve(en) },
   { code: 'af', nativeName: 'Afrikaans', load: () => import('./locales/af').then((m) => m.af) },
+  { code: 'xh', nativeName: 'isiXhosa', load: () => import('./locales/xh').then((m) => m.xh) },
   // Remaining official South African languages, for when locale files are added:
   // { code: 'zu', nativeName: 'isiZulu', load: () => import('./locales/zu').then((m) => m.zu) },
-  // { code: 'xh', nativeName: 'isiXhosa', load: () => import('./locales/xh').then((m) => m.xh) },
   // { code: 'st', nativeName: 'Sesotho', load: () => import('./locales/st').then((m) => m.st) },
   // { code: 'nso', nativeName: 'Sepedi', load: () => import('./locales/nso').then((m) => m.nso) },
   // { code: 'tn', nativeName: 'Setswana', load: () => import('./locales/tn').then((m) => m.tn) },
